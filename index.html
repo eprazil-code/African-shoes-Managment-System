@@ -539,7 +539,7 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <h3 class="text-base sm:text-lg font-black text-white">Ripoti ya Kubalance Stoko na Uthibitisho</h3>
-                            <p class="text-xs text-slate-400">Main Director anaweza kuthibitisha mauzo yaliyojazwa na wauzaji au kufanya Rollback</p>
+                            <p class="text-xs text-slate-400">Main Director / Admin anaweza kuthibitisha au kutodhibitisha mauzo endapo pesa hajaiona, au kufanya Rollback</p>
                         </div>
                         <div class="flex items-center gap-2.5 flex-wrap no-print">
                             <button onclick="sendManagementWhatsAppReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2.5 rounded-2xl text-xs transition flex items-center gap-2 shadow-lg">
@@ -1170,7 +1170,8 @@
                 totalAmount: total,
                 soldAt: soldAtIso || new Date().toISOString(),
                 soldBy: currentUser.fullName,
-                approved: false
+                approved: false,
+                status: 'PENDING'
             };
 
             appState.sales.push(newSale);
@@ -1194,7 +1195,7 @@
             let todayPairsSum = 0;
             let salesSummary = "";
 
-            appState.sales.filter(s => s.soldAt.startsWith(todayStr)).forEach((s, idx) => {
+            appState.sales.filter(s => s.soldAt.startsWith(todayStr) && s.status !== 'REJECTED').forEach((s, idx) => {
                 todaySalesSum += s.totalAmount;
                 todayPairsSum += s.pairsSold;
                 salesSummary += `${idx+1}. ${s.shoeName} (Size ${s.shoeSize}) - Pair ${s.pairsSold} @ TSH ${s.unitPrice.toLocaleString()} = TSH ${s.totalAmount.toLocaleString()}\n`;
@@ -1258,14 +1259,41 @@
         }
 
         function approveSale(saleId) {
-            if(currentUser.role !== 'MAIN_DIRECTOR') return;
+            if(currentUser.role !== 'MAIN_DIRECTOR' && currentUser.role !== 'CEO') return;
             const sale = appState.sales.find(s => s.id === saleId);
             if(sale) {
                 sale.approved = true;
+                sale.status = 'APPROVED';
+                sale.reviewedBy = currentUser.fullName;
+                sale.reviewedAt = new Date().toISOString();
                 syncToOnline('sales', appState.sales);
-                alert('Mauzo yamethibitishwa rasmi na Main Director!');
+                alert('Mauzo yamethibitishwa rasmi!');
                 renderViews();
             }
+        }
+
+        function rejectSale(saleId) {
+            if(currentUser.role !== 'MAIN_DIRECTOR' && currentUser.role !== 'CEO') return;
+            const sale = appState.sales.find(s => s.id === saleId);
+            if(!sale) return;
+
+            const summaryHtml = `
+                <div class="text-rose-400 font-bold mb-1">Kutodhibitisha Mauzo (Pesa Haijaonekana):</div>
+                <div><b>Aina ya Kiatu:</b> ${sale.shoeName} (Size ${sale.shoeSize})</div>
+                <div><b>Pair:</b> ${sale.pairsSold} Pair</div>
+                <div><b>Kiasi:</b> TSH ${sale.totalAmount.toLocaleString()}</div>
+                <div class="text-slate-400 mt-2">Mauzo haya hayataingizwa kwenye mapato wala kupunguza stoko iliyothibitishwa.</div>
+            `;
+
+            openPreviewModal(summaryHtml, () => {
+                sale.approved = false;
+                sale.status = 'REJECTED';
+                sale.reviewedBy = currentUser.fullName;
+                sale.reviewedAt = new Date().toISOString();
+                syncToOnline('sales', appState.sales);
+                alert('Mauzo hayajathibitishwa (Rejected) kwa kuwa pesa haijaonekana.');
+                renderViews();
+            });
         }
 
         function renderUserStatusTable() {
@@ -1549,19 +1577,26 @@
 
         function renderSellerSalesLog() {
             const tbody = document.getElementById('sellerSalesLogBody');
-            tbody.innerHTML = appState.sales.slice().reverse().map(sale => `
-                <tr class="hover:bg-slate-800/40">
-                    <td class="p-3 text-slate-400">${new Date(sale.soldAt).toLocaleString()}</td>
-                    <td class="p-3 font-semibold text-white">${sale.shoeName}</td>
-                    <td class="p-3">${sale.shoeSize}</td>
-                    <td class="p-3 text-center font-bold text-amber-400">${sale.pairsSold}</td>
-                    <td class="p-3 text-right">TSH ${sale.unitPrice.toLocaleString()}</td>
-                    <td class="p-3 text-right font-black text-emerald-400">TSH ${sale.totalAmount.toLocaleString()}</td>
-                    <td class="p-3 text-center">
-                        ${sale.approved ? '<span class="bg-emerald-500/10 text-emerald-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Imethibitishwa</span>' : '<span class="bg-amber-500/10 text-amber-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Inasubiri Director</span>'}
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = appState.sales.slice().reverse().map(sale => {
+                let statusBadge = `<span class="bg-amber-500/10 text-amber-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Inasubiri Director</span>`;
+                if (sale.approved) {
+                    statusBadge = `<span class="bg-emerald-500/10 text-emerald-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Imethibitishwa</span>`;
+                } else if (sale.status === 'REJECTED') {
+                    statusBadge = `<span class="bg-rose-500/10 text-rose-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Imekataliwa (Pesa Haijaonekana)</span>`;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="p-3 text-slate-400">${new Date(sale.soldAt).toLocaleString()}</td>
+                        <td class="p-3 font-semibold text-white">${sale.shoeName}</td>
+                        <td class="p-3">${sale.shoeSize}</td>
+                        <td class="p-3 text-center font-bold text-amber-400">${sale.pairsSold}</td>
+                        <td class="p-3 text-right">TSH ${sale.unitPrice.toLocaleString()}</td>
+                        <td class="p-3 text-right font-black text-emerald-400">TSH ${sale.totalAmount.toLocaleString()}</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
         }
 
         function renderManagementMetrics(inventory) {
@@ -1643,11 +1678,14 @@
 
                 let actionHtml = '';
                 if(isDirector) {
-                    let unapprovedSales = item.sales.filter(sl => !sl.approved);
-                    let saleApproveBtns = unapprovedSales.map(sl => `<button onclick="approveSale('${sl.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition shadow">Thibitisha (${sl.pairsSold} Pair)</button>`).join(' ');
-                    let shipEditBtns = item.shipments.map(sh => `<button onclick="openRollbackModal('${sh.id}')" class="bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/20 text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition">Edit Mzigo (${sh.pairsDispatched})</button>`).join(' ');
+                    let unapprovedSales = item.sales.filter(sl => !sl.approved && sl.status !== 'REJECTED');
+                    let saleActionBtns = unapprovedSales.map(sl => `
+                        <button onclick="approveSale('${sl.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition shadow">Thibitisha (${sl.pairsSold} Pair)</button>
+                        <button onclick="rejectSale('${sl.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition shadow">Kutodhibitisha (${sl.pairsSold} Pair)</button>
+                    `).join(' ');
+                    let shipEditBtns = item.shipments.map(sh => `<button onclick="openRollbackModal('${sh.id}')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition">Edit Mzigo (${sh.pairsDispatched})</button>`).join(' ');
 
-                    actionHtml = `<td class="p-3 text-center space-x-1 whitespace-nowrap">${saleApproveBtns} ${shipEditBtns}</td>`;
+                    actionHtml = `<td class="p-3 text-center space-x-1 whitespace-nowrap">${saleActionBtns} ${shipEditBtns}</td>`;
                 }
 
                 return `
