@@ -406,8 +406,8 @@
                         <div>
                             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Chagua Mwaka</label>
                             <select id="filterYear" onchange="applyAdvancedFilters()" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
-                                <option value="ALL">Miaka Yote</option>
-                                <option value="2026" selected>2026</option>
+                                <option value="ALL" selected>Miaka Yote</option>
+                                <option value="2026">2026</option>
                                 <option value="2025">2025</option>
                                 <option value="2024">2024</option>
                             </select>
@@ -444,7 +444,7 @@
                 </div>
 
                 <!-- EXECUTIVE SUMMARY METRICS CARDS -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
                     <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-lg space-y-2">
                         <div class="flex justify-between items-center text-slate-400 text-xs font-bold uppercase tracking-wider">
                             <span id="metricFilteredLabel">Mauzo ya Kuchujwa</span>
@@ -456,11 +456,20 @@
 
                     <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-lg space-y-2">
                         <div class="flex justify-between items-center text-slate-400 text-xs font-bold uppercase tracking-wider">
+                            <span>Mauzo Yaliyothibitishwa</span>
+                            <i class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                        </div>
+                        <div id="metricTotalApprovedSales" class="text-xl sm:text-2xl font-black text-emerald-400">TSH 0</div>
+                        <div id="metricTotalApprovedPairs" class="text-xs text-slate-300 font-semibold">0 Pair zimethibitishwa</div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-lg space-y-2">
+                        <div class="flex justify-between items-center text-slate-400 text-xs font-bold uppercase tracking-wider">
                             <span>Mauzo ya Wiki Hii</span>
-                            <i class="fa-solid fa-calendar-week text-emerald-400 text-base"></i>
+                            <i class="fa-solid fa-calendar-week text-teal-400 text-base"></i>
                         </div>
                         <div id="metricWeeklySales" class="text-xl sm:text-2xl font-black text-white">TSH 0</div>
-                        <div id="metricWeeklyPairs" class="text-xs text-emerald-400 font-semibold">0 Pair zilizouzwa</div>
+                        <div id="metricWeeklyPairs" class="text-xs text-teal-400 font-semibold">0 Pair zilizouzwa</div>
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-lg space-y-2">
@@ -520,7 +529,7 @@
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <h3 class="text-base sm:text-lg font-black text-white">Uchambuzi wa Grafu ya Mauzo (Sales Analytics)</h3>
-                            <p class="text-xs text-slate-400">Muonekano wa mwenendo wa mauzo kwa Siku, Wiki, Mwezi na Mwaka</p>
+                            <p class="text-xs text-slate-400">Muonekano wa mwenendo wa mauzo yaliyothibitishwa kwa Siku, Wiki, Mwezi na Mwaka</p>
                         </div>
                         <div class="flex bg-slate-950 p-1 rounded-2xl border border-slate-800 text-xs font-bold no-print">
                             <button onclick="updateChartFilter('daily')" id="btnChartDaily" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 transition">Siku</button>
@@ -707,12 +716,17 @@
     <script>
         document.getElementById('yearSpan').innerText = new Date().getFullYear();
 
-        function getTodayDateString() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
+        function formatLocalDateKey(dateInput) {
+            const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+            if(isNaN(d.getTime())) return '';
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
+        }
+
+        function getTodayDateString() {
+            return formatLocalDateKey(new Date());
         }
 
         function initSaleDateInput() {
@@ -745,6 +759,16 @@
 
         function makeInventoryKey(shoeName, shoeSize) {
             return `${String(shoeName || '').trim().toUpperCase()} (SIZE ${String(shoeSize || '').trim().toUpperCase()})`;
+        }
+
+        function normalizeList(rawData) {
+            if(!rawData) return [];
+            const list = Array.isArray(rawData) ? rawData : Object.values(rawData);
+            return list.filter(item => item && typeof item === 'object');
+        }
+
+        function isSaleApproved(sale) {
+            return Boolean(sale && (sale.approved === true || sale.approved === 'true' || sale.status === 'APPROVED'));
         }
 
         function togglePasswordVisibility(inputId, eyeIconId) {
@@ -809,7 +833,7 @@
 
             if(isFirebaseActive) {
                 db.ref('users').on('value', snapshot => {
-                    if(snapshot.exists()) {
+                    if(snapshot.exists() && snapshot.val() && typeof snapshot.val() === 'object') {
                         appState.users = snapshot.val();
                         saveLocalState();
                     }
@@ -823,15 +847,13 @@
                 });
 
                 db.ref('shipments').on('value', snapshot => {
-                    const data = snapshot.val();
-                    appState.shipments = data ? Object.values(data) : [];
+                    appState.shipments = normalizeList(snapshot.val());
                     saveLocalState();
                     renderViews();
                 });
 
                 db.ref('sales').on('value', snapshot => {
-                    const data = snapshot.val();
-                    appState.sales = data ? Object.values(data) : [];
+                    appState.sales = normalizeList(snapshot.val());
                     saveLocalState();
                     renderViews();
                 });
@@ -857,8 +879,8 @@
 
         function loadLocalState() {
             appState.users = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
-            appState.shipments = JSON.parse(localStorage.getItem(SHIPMENTS_KEY) || '[]');
-            appState.sales = JSON.parse(localStorage.getItem(SALES_KEY) || '[]');
+            appState.shipments = normalizeList(JSON.parse(localStorage.getItem(SHIPMENTS_KEY) || '[]'));
+            appState.sales = normalizeList(JSON.parse(localStorage.getItem(SALES_KEY) || '[]'));
         }
 
         function syncToOnline(path, data) {
@@ -1195,10 +1217,13 @@
             let todayPairsSum = 0;
             let salesSummary = "";
 
-            appState.sales.filter(s => s.soldAt.startsWith(todayStr) && s.status !== 'REJECTED').forEach((s, idx) => {
-                todaySalesSum += s.totalAmount;
-                todayPairsSum += s.pairsSold;
-                salesSummary += `${idx+1}. ${s.shoeName} (Size ${s.shoeSize}) - Pair ${s.pairsSold} @ TSH ${s.unitPrice.toLocaleString()} = TSH ${s.totalAmount.toLocaleString()}\n`;
+            appState.sales.filter(s => formatLocalDateKey(s.soldAt) === todayStr && s.status !== 'REJECTED').forEach((s, idx) => {
+                const amt = Number(s.totalAmount) || 0;
+                const pairs = Number(s.pairsSold) || 0;
+                const price = Number(s.unitPrice) || 0;
+                todaySalesSum += amt;
+                todayPairsSum += pairs;
+                salesSummary += `${idx+1}. ${s.shoeName} (Size ${s.shoeSize}) - Pair ${pairs} @ TSH ${price.toLocaleString()} = TSH ${amt.toLocaleString()}\n`;
             });
 
             if(!salesSummary) salesSummary = "Hakuna mauzo yaliyofanyika leo bado.\n";
@@ -1233,7 +1258,7 @@
             const phone = '255676716619';
             const inventory = calculateActiveStoreInventory();
             let totalRev = 0;
-            appState.sales.filter(s => s.approved).forEach(s => totalRev += s.totalAmount);
+            appState.sales.filter(s => isSaleApproved(s)).forEach(s => totalRev += (Number(s.totalAmount) || 0));
 
             let stockSummary = "";
             Object.keys(inventory).forEach(k => {
@@ -1281,7 +1306,7 @@
                 <div class="text-rose-400 font-bold mb-1">Kutodhibitisha Mauzo (Pesa Haijaonekana):</div>
                 <div><b>Aina ya Kiatu:</b> ${sale.shoeName} (Size ${sale.shoeSize})</div>
                 <div><b>Pair:</b> ${sale.pairsSold} Pair</div>
-                <div><b>Kiasi:</b> TSH ${sale.totalAmount.toLocaleString()}</div>
+                <div><b>Kiasi:</b> TSH ${(Number(sale.totalAmount) || 0).toLocaleString()}</div>
                 <div class="text-slate-400 mt-2">Mauzo haya hayataingizwa kwenye mapato wala kupunguza stoko iliyothibitishwa.</div>
             `;
 
@@ -1303,7 +1328,7 @@
             const users = appState.users || {};
             const now = Date.now();
 
-            tbody.innerHTML = Object.values(users).map(u => {
+            tbody.innerHTML = Object.values(users).filter(u => u && u.username).map(u => {
                 const lastSeenTime = u.lastSeen ? new Date(u.lastSeen).getTime() : 0;
                 const diffSec = (now - lastSeenTime) / 1000;
                 const isOnline = diffSec < 30;
@@ -1330,18 +1355,25 @@
         function resetAdvancedFilters() {
             document.getElementById('filterToDate').value = '';
             document.getElementById('filterSpecificDate').value = '';
-            document.getElementById('filterYear').value = '2026';
+            document.getElementById('filterYear').value = 'ALL';
             document.getElementById('filterMonth').value = 'ALL';
             document.getElementById('filterWeek').value = 'ALL';
             applyAdvancedFilters();
         }
 
         function applyAdvancedFilters() {
-            const toDate = document.getElementById('filterToDate').value;
-            const specificDate = document.getElementById('filterSpecificDate').value;
-            const year = document.getElementById('filterYear').value;
-            const month = document.getElementById('filterMonth').value;
-            const week = document.getElementById('filterWeek').value;
+            const toDateEl = document.getElementById('filterToDate');
+            const specificDateEl = document.getElementById('filterSpecificDate');
+            const yearEl = document.getElementById('filterYear');
+            const monthEl = document.getElementById('filterMonth');
+            const weekEl = document.getElementById('filterWeek');
+            if(!toDateEl || !specificDateEl || !yearEl || !monthEl || !weekEl) return;
+
+            const toDate = toDateEl.value;
+            const specificDate = specificDateEl.value;
+            const year = yearEl.value;
+            const month = monthEl.value;
+            const week = weekEl.value;
 
             const labelEl = document.getElementById('metricFilteredLabel');
             if(labelEl) {
@@ -1351,9 +1383,10 @@
             let filteredAmount = 0;
             let filteredPairs = 0;
 
-            appState.sales.filter(s => s.approved).forEach(sale => {
+            appState.sales.filter(s => isSaleApproved(s)).forEach(sale => {
                 const d = new Date(sale.soldAt);
-                const sDateStr = sale.soldAt.split('T')[0];
+                if(isNaN(d.getTime())) return;
+                const sDateStr = formatLocalDateKey(d);
                 const sYear = d.getFullYear().toString();
                 const sMonth = d.getMonth().toString();
                 const sDate = d.getDate();
@@ -1372,8 +1405,8 @@
                 }
 
                 if(matchToDate && matchDate && matchYear && matchMonth && matchWeek) {
-                    filteredAmount += sale.totalAmount;
-                    filteredPairs += sale.pairsSold;
+                    filteredAmount += (Number(sale.totalAmount) || 0);
+                    filteredPairs += (Number(sale.pairsSold) || 0);
                 }
             });
 
@@ -1454,13 +1487,13 @@
                 if(!inventory[key]) {
                     inventory[key] = { shoeName: s.shoeName, shoeSize: s.shoeSize, totalReceived: 0, totalSold: 0, remaining: 0 };
                 }
-                inventory[key].totalReceived += s.pairsDispatched;
+                inventory[key].totalReceived += (Number(s.pairsDispatched) || 0);
             });
 
-            appState.sales.filter(s => s.approved).forEach(sale => {
+            appState.sales.filter(s => isSaleApproved(s)).forEach(sale => {
                 const key = makeInventoryKey(sale.shoeName, sale.shoeSize);
                 if(inventory[key]) {
-                    inventory[key].totalSold += sale.pairsSold;
+                    inventory[key].totalSold += (Number(sale.pairsSold) || 0);
                 }
             });
 
@@ -1579,7 +1612,7 @@
             const tbody = document.getElementById('sellerSalesLogBody');
             tbody.innerHTML = appState.sales.slice().reverse().map(sale => {
                 let statusBadge = `<span class="bg-amber-500/10 text-amber-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Inasubiri Director</span>`;
-                if (sale.approved) {
+                if (isSaleApproved(sale)) {
                     statusBadge = `<span class="bg-emerald-500/10 text-emerald-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Imethibitishwa</span>`;
                 } else if (sale.status === 'REJECTED') {
                     statusBadge = `<span class="bg-rose-500/10 text-rose-400 text-[10px] px-2.5 py-1 rounded-full font-bold">Imekataliwa (Pesa Haijaonekana)</span>`;
@@ -1591,8 +1624,8 @@
                         <td class="p-3 font-semibold text-white">${sale.shoeName}</td>
                         <td class="p-3">${sale.shoeSize}</td>
                         <td class="p-3 text-center font-bold text-amber-400">${sale.pairsSold}</td>
-                        <td class="p-3 text-right">TSH ${sale.unitPrice.toLocaleString()}</td>
-                        <td class="p-3 text-right font-black text-emerald-400">TSH ${sale.totalAmount.toLocaleString()}</td>
+                        <td class="p-3 text-right">TSH ${(Number(sale.unitPrice) || 0).toLocaleString()}</td>
+                        <td class="p-3 text-right font-black text-emerald-400">TSH ${(Number(sale.totalAmount) || 0).toLocaleString()}</td>
                         <td class="p-3 text-center">${statusBadge}</td>
                     </tr>
                 `;
@@ -1601,31 +1634,41 @@
 
         function renderManagementMetrics(inventory) {
             const now = new Date();
+            let approvedAmount = 0, approvedPairs = 0;
             let weeklyAmount = 0, weeklyPairs = 0;
             let monthlyAmount = 0, monthlyPairs = 0;
 
             const startOfWeek = new Date(now);
+            startOfWeek.setHours(0, 0, 0, 0);
             startOfWeek.setDate(now.getDate() - now.getDay());
 
-            appState.sales.filter(s => s.approved).forEach(sale => {
+            appState.sales.filter(s => isSaleApproved(s)).forEach(sale => {
                 const saleDate = new Date(sale.soldAt);
+                const amt = Number(sale.totalAmount) || 0;
+                const pairs = Number(sale.pairsSold) || 0;
 
-                if(saleDate >= startOfWeek) {
-                    weeklyAmount += sale.totalAmount;
-                    weeklyPairs += sale.pairsSold;
+                approvedAmount += amt;
+                approvedPairs += pairs;
+
+                if(!isNaN(saleDate.getTime()) && saleDate >= startOfWeek) {
+                    weeklyAmount += amt;
+                    weeklyPairs += pairs;
                 }
 
-                if(saleDate.getMonth() === now.getMonth() && saleDate.getFullYear() === now.getFullYear()) {
-                    monthlyAmount += sale.totalAmount;
-                    monthlyPairs += sale.pairsSold;
+                if(!isNaN(saleDate.getTime()) && saleDate.getMonth() === now.getMonth() && saleDate.getFullYear() === now.getFullYear()) {
+                    monthlyAmount += amt;
+                    monthlyPairs += pairs;
                 }
             });
 
             let totalDispatched = 0;
-            appState.shipments.forEach(s => totalDispatched += s.pairsDispatched);
+            appState.shipments.forEach(s => totalDispatched += (Number(s.pairsDispatched) || 0));
 
             let totalRemaining = 0;
             Object.values(inventory).forEach(i => totalRemaining += i.remaining);
+
+            document.getElementById('metricTotalApprovedSales').innerText = `TSH ${approvedAmount.toLocaleString()}`;
+            document.getElementById('metricTotalApprovedPairs').innerText = `${approvedPairs} Pair zimethibitishwa`;
 
             document.getElementById('metricWeeklySales').innerText = `TSH ${weeklyAmount.toLocaleString()}`;
             document.getElementById('metricWeeklyPairs').innerText = `${weeklyPairs} Pair zilizouzwa`;
@@ -1655,9 +1698,10 @@
                 if(!recon[key]) {
                     recon[key] = { shipments: [], sales: [], name: s.shoeName, size: s.shoeSize, dispatched: 0, received: 0, sold: 0, revenue: 0 };
                 }
+                const pairs = Number(s.pairsDispatched) || 0;
                 recon[key].shipments.push(s);
-                recon[key].dispatched += s.pairsDispatched;
-                if(s.status === 'RECEIVED') recon[key].received += s.pairsDispatched;
+                recon[key].dispatched += pairs;
+                if(s.status === 'RECEIVED') recon[key].received += pairs;
             });
 
             appState.sales.forEach(sale => {
@@ -1666,9 +1710,9 @@
                     recon[key] = { shipments: [], sales: [], name: sale.shoeName, size: sale.shoeSize, dispatched: 0, received: 0, sold: 0, revenue: 0 };
                 }
                 recon[key].sales.push(sale);
-                if(sale.approved) {
-                    recon[key].sold += sale.pairsSold;
-                    recon[key].revenue += sale.totalAmount;
+                if(isSaleApproved(sale)) {
+                    recon[key].sold += (Number(sale.pairsSold) || 0);
+                    recon[key].revenue += (Number(sale.totalAmount) || 0);
                 }
             });
 
@@ -1678,7 +1722,7 @@
 
                 let actionHtml = '';
                 if(isDirector) {
-                    let unapprovedSales = item.sales.filter(sl => !sl.approved && sl.status !== 'REJECTED');
+                    let unapprovedSales = item.sales.filter(sl => !isSaleApproved(sl) && sl.status !== 'REJECTED');
                     let saleActionBtns = unapprovedSales.map(sl => `
                         <button onclick="approveSale('${sl.id}')" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition shadow">Thibitisha (${sl.pairsSold} Pair)</button>
                         <button onclick="rejectSale('${sl.id}')" class="bg-rose-600 hover:bg-rose-700 text-white text-[10px] px-2.5 py-1.5 rounded-xl font-bold transition shadow">Kutodhibitisha (${sl.pairsSold} Pair)</button>
@@ -1717,17 +1761,18 @@
 
             const labels = [];
             const data = [];
+            const approvedSales = appState.sales.filter(s => isSaleApproved(s));
 
             if(currentChartFilter === 'daily') {
                 for(let i=6; i>=0; i--) {
                     const d = new Date();
                     d.setDate(d.getDate() - i);
-                    const dateStr = d.toISOString().split('T')[0];
+                    const dateStr = formatLocalDateKey(d);
                     labels.push(d.toLocaleDateString('sw-TZ', { weekday: 'short', day: 'numeric' }));
 
                     let sum = 0;
-                    appState.sales.filter(s => s.approved).forEach(s => {
-                        if(s.soldAt.startsWith(dateStr)) sum += s.totalAmount;
+                    approvedSales.forEach(s => {
+                        if(formatLocalDateKey(s.soldAt) === dateStr) sum += (Number(s.totalAmount) || 0);
                     });
                     data.push(sum);
                 }
@@ -1735,7 +1780,7 @@
                 for(let i=3; i>=0; i--) {
                     labels.push(`Wiki -${i}`);
                     let sum = 0;
-                    appState.sales.filter(s => s.approved).forEach(s => sum += (s.totalAmount / 4));
+                    approvedSales.forEach(s => sum += ((Number(s.totalAmount) || 0) / 4));
                     data.push(Math.round(sum));
                 }
             } else {
@@ -1743,9 +1788,9 @@
                 months.forEach((m, idx) => {
                     labels.push(m);
                     let sum = 0;
-                    appState.sales.filter(s => s.approved).forEach(s => {
+                    approvedSales.forEach(s => {
                         const d = new Date(s.soldAt);
-                        if(d.getMonth() === idx) sum += s.totalAmount;
+                        if(!isNaN(d.getTime()) && d.getMonth() === idx) sum += (Number(s.totalAmount) || 0);
                     });
                     data.push(sum);
                 });
