@@ -694,6 +694,10 @@
     <script>
         document.getElementById('yearSpan').innerText = new Date().getFullYear();
 
+        function makeInventoryKey(shoeName, shoeSize) {
+            return `${String(shoeName || '').trim().toUpperCase()} (SIZE ${String(shoeSize || '').trim().toUpperCase()})`;
+        }
+
         function togglePasswordVisibility(inputId, eyeIconId) {
             const passwordInput = document.getElementById(inputId);
             const eyeIcon = document.getElementById(eyeIconId);
@@ -715,6 +719,7 @@
 
         let db = null;
         let isFirebaseActive = false;
+        let initialUsersSyncDone = false;
 
         try {
             firebase.initializeApp(firebaseConfig);
@@ -758,7 +763,12 @@
                         appState.users = snapshot.val();
                         saveLocalState();
                     }
-                    checkSessionAndRender();
+                    if(!initialUsersSyncDone) {
+                        initialUsersSyncDone = true;
+                        checkSessionAndRender();
+                    } else if(currentUser && appState.users[currentUser.username]) {
+                        currentUser = appState.users[currentUser.username];
+                    }
                     renderUserStatusTable();
                 });
 
@@ -1329,7 +1339,7 @@
             const inventory = {};
 
             appState.shipments.filter(s => s.status === 'RECEIVED').forEach(s => {
-                const key = `${s.shoeName.toUpperCase()} (Size ${s.shoeSize})`;
+                const key = makeInventoryKey(s.shoeName, s.shoeSize);
                 if(!inventory[key]) {
                     inventory[key] = { shoeName: s.shoeName, shoeSize: s.shoeSize, totalReceived: 0, totalSold: 0, remaining: 0 };
                 }
@@ -1337,7 +1347,7 @@
             });
 
             appState.sales.filter(s => s.approved).forEach(sale => {
-                const key = `${sale.shoeName.toUpperCase()} (Size ${sale.shoeSize})`;
+                const key = makeInventoryKey(sale.shoeName, sale.shoeSize);
                 if(inventory[key]) {
                     inventory[key].totalSold += sale.pairsSold;
                 }
@@ -1363,6 +1373,7 @@
                 pairsInput.max = item.remaining;
                 notice.innerText = `Kiwango cha juu unachoweza kuuza sasa ni Pair ${item.remaining}`;
             } else {
+                pairsInput.removeAttribute('max');
                 notice.innerText = '';
             }
         }
@@ -1410,11 +1421,13 @@
         function renderSellerStoreStock(inventory) {
             const tbody = document.getElementById('storeStockTableBody');
             const select = document.getElementById('saleShoeSelect');
-            
+            const previouslySelected = select.value;
+
             tbody.innerHTML = '';
-            select.innerHTML = '<option value="" disabled selected>Chagua Kiatu...</option>';
+            select.innerHTML = '<option value="" disabled>Chagua Kiatu...</option>';
 
             let totalActivePairs = 0;
+            let hasSelected = false;
 
             Object.keys(inventory).forEach(key => {
                 const item = inventory[key];
@@ -1424,6 +1437,10 @@
                     const opt = document.createElement('option');
                     opt.value = key;
                     opt.innerText = `${item.shoeName} (Size ${item.shoeSize}) - Zimebaki ${item.remaining} Pair`;
+                    if(key === previouslySelected) {
+                        opt.selected = true;
+                        hasSelected = true;
+                    }
                     select.appendChild(opt);
                 }
 
@@ -1439,7 +1456,12 @@
                 `;
             });
 
+            if(!hasSelected) {
+                select.selectedIndex = 0;
+            }
+
             document.getElementById('totalActivePairsBadge').innerText = `Total: ${totalActivePairs} Pair`;
+            updateSaleFormLimits();
         }
 
         function renderSellerSalesLog() {
@@ -1511,7 +1533,7 @@
             const recon = {};
 
             appState.shipments.forEach(s => {
-                const key = `${s.shoeName.toUpperCase()} (Size ${s.shoeSize})`;
+                const key = makeInventoryKey(s.shoeName, s.shoeSize);
                 if(!recon[key]) {
                     recon[key] = { shipments: [], sales: [], name: s.shoeName, size: s.shoeSize, dispatched: 0, received: 0, sold: 0, revenue: 0 };
                 }
@@ -1521,7 +1543,7 @@
             });
 
             appState.sales.forEach(sale => {
-                const key = `${sale.shoeName.toUpperCase()} (Size ${sale.shoeSize})`;
+                const key = makeInventoryKey(sale.shoeName, sale.shoeSize);
                 if(!recon[key]) {
                     recon[key] = { shipments: [], sales: [], name: sale.shoeName, size: sale.shoeSize, dispatched: 0, received: 0, sold: 0, revenue: 0 };
                 }
@@ -1639,3 +1661,6 @@
     </script>
 </body>
 </html>
+```[cite: 2]
+
+Ibandike kwenye `index.html` kisha uifanye hard refresh (`Ctrl` + `Shift` + `R`) na ujaribu kuchagua kiatu halafu uandike bei. Ukiona bado kuna sehemu inakusumbua, niambie tu.
