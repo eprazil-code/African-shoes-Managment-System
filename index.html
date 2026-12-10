@@ -176,7 +176,7 @@
                         </span>
                         <h2 class="text-2xl sm:text-3xl font-black text-slate-950">Karibu, Muuzaji wa Duka!</h2>
                         <p class="text-xs sm:text-sm text-amber-950 font-medium max-w-xl">
-                            Thibitisha mizigo inayotumwa kutoka kiwandani, ingiza mauzo ya siku, na utume ripoti moja kwa moja kwa viongozi kupitia WhatsApp.
+                            Thibitisha mizigo inayotumwa kutoka kiwandani, ingiza mauzo ya siku (au tarehe ya nyuma), na utume ripoti moja kwa moja kwa viongozi kupitia WhatsApp.
                         </p>
                     </div>
                     <div class="bg-slate-950/20 p-4 rounded-2xl border border-amber-900/30 text-xs space-y-1.5 w-full lg:w-auto">
@@ -214,7 +214,7 @@
                             </div>
                             <div>
                                 <h3 class="text-base sm:text-lg font-black text-white">2. Fomu ya Kujaza Mauzo</h3>
-                                <p class="text-xs text-slate-400">Ukipunguza hapa, stoko ya duka inapungua otomatiki</p>
+                                <p class="text-xs text-slate-400">Unaweza kuchagua tarehe ya leo au ya nyuma (siyo tarehe ya mbele)</p>
                             </div>
                         </div>
 
@@ -224,6 +224,12 @@
                                 <select id="saleShoeSelect" required onchange="updateSaleFormLimits()" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
                                     <option value="" disabled selected>Chagua Kiatu...</option>
                                 </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tarehe ya Mauzo (Leo au Tarehe ya Nyuma)</label>
+                                <input type="date" id="saleDate" required class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-4 py-3 text-sm text-white focus:outline-none focus:border-emerald-500 transition">
+                                <span class="text-[10px] text-slate-400 mt-1 block">Tarehe ya mbele haikubaliwi; chagua leo au siku zilizopita.</span>
                             </div>
 
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -330,7 +336,7 @@
                         </span>
                         <h2 id="managementTitle" class="text-2xl sm:text-3xl font-black mt-2">Dashboard ya Uongozi</h2>
                         <p class="text-xs sm:text-sm text-slate-400 max-w-xl">
-                            Fuatilia mauzo ya siku, wiki, mwezi na mwaka. Balance stoko ya duka na mzigo uliotoka kiwandani.
+                            Fuatilia mauzo ya siku, hadi tarehe fulani, wiki, mwezi na mwaka. Balance stoko ya duka na mzigo uliotoka kiwandani.
                         </p>
                     </div>
 
@@ -376,16 +382,23 @@
                     </div>
                 </div>
 
-                <!-- ADVANCED SALES FILTER (MWAKA, MWEZI, WIKI, SIKU) -->
+                <!-- ADVANCED SALES FILTER (MWAKA, MWEZI, WIKI, SIKU, HADI TAREHE) -->
                 <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 no-print">
                     <div class="flex items-center justify-between flex-wrap gap-4 border-b border-slate-800 pb-4">
                         <div>
                             <h3 class="text-base sm:text-lg font-black text-white"><i class="fa-solid fa-filter text-amber-400 mr-2"></i> Uchujaji wa Kina wa Mauzo (Filter Reports)</h3>
-                            <p class="text-xs text-slate-400">Chagua siku maalum, wiki, au mwezi kuchuja takwimu za mauzo papo hapo</p>
+                            <p class="text-xs text-slate-400">Chagua tarehe ya mwisho ("Hadi Tarehe"), siku maalum, wiki, mwezi au mwaka kuchuja takwimu papo hapo</p>
                         </div>
+                        <button type="button" onclick="resetAdvancedFilters()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-2xl text-xs font-bold transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Weka Upya Vichujio
+                        </button>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-amber-300 mb-1.5">Hadi Tarehe Fulani</label>
+                            <input type="date" id="filterToDate" onchange="applyAdvancedFilters()" class="w-full bg-slate-950 border border-amber-500/40 rounded-2xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
+                        </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-300 mb-1.5">Chagua Siku Maalum</label>
                             <input type="date" id="filterSpecificDate" onchange="applyAdvancedFilters()" class="w-full bg-slate-950 border border-slate-800 rounded-2xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500">
@@ -434,7 +447,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-slate-900 border border-slate-800 p-5 rounded-3xl shadow-lg space-y-2">
                         <div class="flex justify-between items-center text-slate-400 text-xs font-bold uppercase tracking-wider">
-                            <span>Mauzo ya Kuchujwa</span>
+                            <span id="metricFilteredLabel">Mauzo ya Kuchujwa</span>
                             <i class="fa-solid fa-calendar-day text-amber-400 text-base"></i>
                         </div>
                         <div id="metricFilteredSales" class="text-xl sm:text-2xl font-black text-white">TSH 0</div>
@@ -694,6 +707,42 @@
     <script>
         document.getElementById('yearSpan').innerText = new Date().getFullYear();
 
+        function getTodayDateString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        function initSaleDateInput() {
+            const saleDateInput = document.getElementById('saleDate');
+            if(!saleDateInput) return;
+            const todayStr = getTodayDateString();
+            saleDateInput.max = todayStr;
+            if(!saleDateInput.value) {
+                saleDateInput.value = todayStr;
+            }
+        }
+
+        function buildIsoFromSelectedDate(dateStr) {
+            const todayStr = getTodayDateString();
+            const now = new Date();
+            if(!dateStr || dateStr === todayStr) {
+                return now.toISOString();
+            }
+            const parts = dateStr.split('-').map(Number);
+            const chosen = new Date(
+                parts[0],
+                parts[1] - 1,
+                parts[2],
+                now.getHours(),
+                now.getMinutes(),
+                now.getSeconds()
+            );
+            return chosen.toISOString();
+        }
+
         function makeInventoryKey(shoeName, shoeSize) {
             return `${String(shoeName || '').trim().toUpperCase()} (SIZE ${String(shoeSize || '').trim().toUpperCase()})`;
         }
@@ -755,6 +804,7 @@
         const SESSION_KEY = 'african_shoes_logged_session';
 
         window.addEventListener('DOMContentLoaded', () => {
+            initSaleDateInput();
             loadLocalState();
 
             if(isFirebaseActive) {
@@ -976,6 +1026,7 @@
             document.getElementById('authSection').classList.add('hidden');
             document.getElementById('dashboardSection').classList.remove('hidden');
             document.getElementById('mainHeader').classList.remove('hidden');
+            initSaleDateInput();
 
             document.getElementById('headerUserName').innerText = currentUser.fullName;
             document.getElementById('headerUserPhone').innerText = currentUser.phone;
@@ -1070,8 +1121,21 @@
         function prepareSalePreview(e) {
             e.preventDefault();
             const selectKey = document.getElementById('saleShoeSelect').value;
+            const saleDateInput = document.getElementById('saleDate').value;
+            const todayStr = getTodayDateString();
             const pairsSold = parseInt(document.getElementById('salePairs').value);
             const unitPrice = parseFloat(document.getElementById('salePrice').value);
+
+            if(!saleDateInput) {
+                alert('Tafadhali chagua tarehe ya mauzo!');
+                return;
+            }
+
+            if(saleDateInput > todayStr) {
+                alert('Hairuhusiwi kujaza mauzo ya tarehe ya mbele! Chagua tarehe ya leo au ya nyuma.');
+                document.getElementById('saleDate').value = todayStr;
+                return;
+            }
 
             const inventory = calculateActiveStoreInventory();
             const item = inventory[selectKey];
@@ -1081,20 +1145,22 @@
                 return;
             }
 
+            const soldAtIso = buildIsoFromSelectedDate(saleDateInput);
             const total = pairsSold * unitPrice;
             const summaryHtml = `
                 <div><b>Aina ya Kiatu:</b> ${item.shoeName} (Size ${item.shoeSize})</div>
+                <div><b>Tarehe ya Mauzo:</b> ${new Date(soldAtIso).toLocaleDateString('sw-TZ')}</div>
                 <div><b>Pair Zilizouzwa:</b> ${pairsSold} Pair</div>
                 <div><b>Bei ya Moja:</b> TSH ${unitPrice.toLocaleString()}</div>
                 <div class="text-emerald-400 font-bold mt-1">Jumla Kuu: TSH ${total.toLocaleString()}</div>
             `;
 
             openPreviewModal(summaryHtml, () => {
-                executeRecordSale(item, pairsSold, unitPrice, total);
+                executeRecordSale(item, pairsSold, unitPrice, total, soldAtIso);
             });
         }
 
-        function executeRecordSale(item, pairsSold, unitPrice, total) {
+        function executeRecordSale(item, pairsSold, unitPrice, total, soldAtIso) {
             const newSale = {
                 id: 'SALE-' + Date.now(),
                 shoeName: item.shoeName,
@@ -1102,7 +1168,7 @@
                 pairsSold: pairsSold,
                 unitPrice: unitPrice,
                 totalAmount: total,
-                soldAt: new Date().toISOString(),
+                soldAt: soldAtIso || new Date().toISOString(),
                 soldBy: currentUser.fullName,
                 approved: false
             };
@@ -1111,6 +1177,7 @@
             syncToOnline('sales', appState.sales);
 
             document.getElementById('salesForm').reset();
+            initSaleDateInput();
             document.getElementById('maxPairsNotice').innerText = '';
             alert('Mauzo yamehifadhiwa na yanangoja uthibitisho wa Main Director!');
             renderViews();
@@ -1121,7 +1188,7 @@
             const recipientTitle = recipientRole === 'CEO' ? 'CEO' : 'Main Director';
 
             const inventory = calculateActiveStoreInventory();
-            const todayStr = new Date().toISOString().split('T')[0];
+            const todayStr = getTodayDateString();
 
             let todaySalesSum = 0;
             let todayPairsSum = 0;
@@ -1232,11 +1299,26 @@
             }).join('');
         }
 
+        function resetAdvancedFilters() {
+            document.getElementById('filterToDate').value = '';
+            document.getElementById('filterSpecificDate').value = '';
+            document.getElementById('filterYear').value = '2026';
+            document.getElementById('filterMonth').value = 'ALL';
+            document.getElementById('filterWeek').value = 'ALL';
+            applyAdvancedFilters();
+        }
+
         function applyAdvancedFilters() {
+            const toDate = document.getElementById('filterToDate').value;
             const specificDate = document.getElementById('filterSpecificDate').value;
             const year = document.getElementById('filterYear').value;
             const month = document.getElementById('filterMonth').value;
             const week = document.getElementById('filterWeek').value;
+
+            const labelEl = document.getElementById('metricFilteredLabel');
+            if(labelEl) {
+                labelEl.innerText = toDate ? `Mauzo Hadi ${toDate}` : 'Mauzo ya Kuchujwa';
+            }
 
             let filteredAmount = 0;
             let filteredPairs = 0;
@@ -1248,6 +1330,7 @@
                 const sMonth = d.getMonth().toString();
                 const sDate = d.getDate();
 
+                let matchToDate = (toDate === '' || sDateStr <= toDate);
                 let matchDate = (specificDate === '' || sDateStr === specificDate);
                 let matchYear = (year === 'ALL' || sYear === year);
                 let matchMonth = (month === 'ALL' || sMonth === month);
@@ -1260,7 +1343,7 @@
                     else if(week === '4') matchWeek = (sDate >= 22 && sDate <= 31);
                 }
 
-                if(matchDate && matchYear && matchMonth && matchWeek) {
+                if(matchToDate && matchDate && matchYear && matchMonth && matchWeek) {
                     filteredAmount += sale.totalAmount;
                     filteredPairs += sale.pairsSold;
                 }
@@ -1661,6 +1744,3 @@
     </script>
 </body>
 </html>
-```[cite: 2]
-
-Ibandike kwenye `index.html` kisha uifanye hard refresh (`Ctrl` + `Shift` + `R`) na ujaribu kuchagua kiatu halafu uandike bei. Ukiona bado kuna sehemu inakusumbua, niambie tu.
