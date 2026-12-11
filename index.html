@@ -491,6 +491,117 @@
                     </div>
                 </div>
 
+                <!-- TOP SELLING VS SLOW MOVING SHOES ANALYTICS -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- TOP SELLING SHOE -->
+                    <div class="bg-gradient-to-br from-emerald-950/70 to-slate-900 border border-emerald-500/30 p-5 sm:p-6 rounded-3xl shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 bg-emerald-500/15 text-emerald-400 rounded-2xl flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-fire-flame-curved"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Uchambuzi wa Soko • Kinachouzika Sana</span>
+                                    <h3 class="text-base sm:text-lg font-black text-white">Kiatu Kinachouzika Sana</h3>
+                                </div>
+                            </div>
+                            <span id="topSellingBadge" class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold px-3 py-1 rounded-full">
+                                #1 Top Seller
+                            </span>
+                        </div>
+                        <div id="topSellingContent" class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
+                            <p class="text-xs text-slate-400 italic">Bado hakuna mauzo yaliyothibitishwa kuchambuliwa.</p>
+                        </div>
+                    </div>
+
+                    <!-- SLOW MOVING SHOE -->
+                    <div class="bg-gradient-to-br from-rose-950/60 to-slate-900 border border-rose-500/30 p-5 sm:p-6 rounded-3xl shadow-xl space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-11 h-11 bg-rose-500/15 text-rose-400 rounded-2xl flex items-center justify-center text-xl">
+                                    <i class="fa-solid fa-arrow-trend-down"></i>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-400">Uchambuzi wa Soko • Kisichouzika Sana</span>
+                                    <h3 class="text-base sm:text-lg font-black text-white">Kiatu Kisichouzika Sana</h3>
+                                </div>
+                            </div>
+                            <span id="slowMovingBadge" class="bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-extrabold px-3 py-1 rounded-full">
+                                Kinahitaji Msukumo
+                            </span>
+                        </div>
+                        <div id="slowMovingContent" class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-4 space-y-1.5">
+                            <p class="text-xs text-slate-400 italic">Bado hakuna taarifa za viatu kuchambuliwa.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ITEMIZED SOLD SHOES, UNIT PRICES & TOTALS (SIKU HADI MWAKA) -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 border-b border-slate-800 pb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-black text-white">
+                                <i class="fa-solid fa-receipt text-amber-400 mr-2"></i> Viatu Vilivyouzwa, Bei Zake na Jumla Yake
+                            </h3>
+                            <p id="soldItemsPeriodSubtitle" class="text-xs text-slate-400">
+                                Orodha kamili ya viatu vilivyouzwa, bei ya pair moja na jumla yake kuanzia mauzo ya siku hadi mwaka
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-1.5 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 text-xs font-bold no-print">
+                            <button type="button" onclick="setSoldItemsPeriod('TODAY')" id="btnPeriodTODAY" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Siku (Leo)</button>
+                            <button type="button" onclick="setSoldItemsPeriod('WEEK')" id="btnPeriodWEEK" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Wiki Hii</button>
+                            <button type="button" onclick="setSoldItemsPeriod('MONTH')" id="btnPeriodMONTH" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Mwezi Huu</button>
+                            <button type="button" onclick="setSoldItemsPeriod('YEAR')" id="btnPeriodYEAR" class="px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition">Mwaka Huu</button>
+                            <button type="button" onclick="setSoldItemsPeriod('ALL')" id="btnPeriodALL" class="px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold transition">Yote (Siku–Mwaka)</button>
+                        </div>
+                    </div>
+
+                    <!-- PERIOD TOTALS SUMMARY BAR -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-semibold">Idadi ya Miamala:</span>
+                            <span id="soldItemsCountBadge" class="text-sm font-black text-white">0</span>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 flex items-center justify-between">
+                            <span class="text-xs text-slate-400 font-semibold">Jumla ya Pair Zilizouzwa:</span>
+                            <span id="soldItemsTotalPairsBadge" class="text-sm font-black text-amber-400">0 Pair</span>
+                        </div>
+                        <div class="bg-slate-950 border border-emerald-500/30 rounded-2xl p-3.5 flex items-center justify-between">
+                            <span class="text-xs text-slate-300 font-semibold">Jumla Kuu ya Mauzo:</span>
+                            <span id="soldItemsTotalRevenueBadge" class="text-sm sm:text-base font-black text-emerald-400">TSH 0</span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left text-xs text-slate-300 whitespace-nowrap">
+                            <thead class="bg-slate-950 text-slate-400 uppercase font-bold border-b border-slate-800">
+                                <tr>
+                                    <th class="p-3">Tarehe & Muda</th>
+                                    <th class="p-3">Aina ya Kiatu</th>
+                                    <th class="p-3 text-center">Size</th>
+                                    <th class="p-3 text-center">Pair</th>
+                                    <th class="p-3 text-right">Bei ya Pair (TSH)</th>
+                                    <th class="p-3 text-right">Jumla Yake (TSH)</th>
+                                    <th class="p-3">Muuzaji</th>
+                                    <th class="p-3 text-center">Hali</th>
+                                </tr>
+                            </thead>
+                            <tbody id="managementSoldShoesTableBody" class="divide-y divide-slate-800/50">
+                            </tbody>
+                            <tfoot class="bg-slate-950 border-t-2 border-slate-800 font-black text-xs">
+                                <tr>
+                                    <td colspan="3" class="p-3 text-amber-400 uppercase">JUMLA KUU YA KIPINDI HIKI</td>
+                                    <td id="soldItemsFooterPairs" class="p-3 text-center text-amber-400">0 Pair</td>
+                                    <td class="p-3 text-right text-slate-500">--</td>
+                                    <td id="soldItemsFooterTotal" class="p-3 text-right text-emerald-400 text-sm">TSH 0</td>
+                                    <td colspan="2" class="p-3"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- CEO ONLY: FACTORY SHIPMENT FORM -->
                 <div id="ceoShipmentPanel" class="hidden bg-slate-900 border border-amber-500/20 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 no-print">
                     <div class="flex items-center gap-3">
@@ -821,6 +932,7 @@
         let currentUser = null;
         let salesChart = null;
         let currentChartFilter = 'daily';
+        let currentSoldItemsPeriod = 'ALL';
 
         const USERS_KEY = 'african_shoes_users_db';
         const SHIPMENTS_KEY = 'african_shoes_shipments_db';
@@ -886,6 +998,13 @@
         function syncToOnline(path, data) {
             if(isFirebaseActive && db) {
                 db.ref(path).set(data);
+            }
+            saveLocalState();
+        }
+
+        function syncRecordById(collection, record) {
+            if(isFirebaseActive && db && record && record.id) {
+                db.ref(`${collection}/${record.id}`).set(record);
             }
             saveLocalState();
         }
@@ -1133,7 +1252,7 @@
             };
 
             appState.shipments.push(newShipment);
-            syncToOnline('shipments', appState.shipments);
+            syncRecordById('shipments', newShipment);
 
             document.getElementById('factoryShipmentForm').reset();
             alert('Mzigo umetumwa dukani kikamilifu!');
@@ -1197,7 +1316,7 @@
             };
 
             appState.sales.push(newSale);
-            syncToOnline('sales', appState.sales);
+            syncRecordById('sales', newSale);
 
             document.getElementById('salesForm').reset();
             initSaleDateInput();
@@ -1277,7 +1396,6 @@
             window.open(`https://wa.me/${phone}?text=${encodedText}`, '_blank');
         }
 
-        // MPYA: Kitendo cha kupakua PDF ya ripoti ya CEO
         function downloadCEOPDFReport() {
             alert('Tayari mfumo umeandaa faili la PDF la ripoti yako. Dirisha la kuchapisha/kuhifadhi PDF linakaribia kufunguka...');
             window.print();
@@ -1291,7 +1409,7 @@
                 sale.status = 'APPROVED';
                 sale.reviewedBy = currentUser.fullName;
                 sale.reviewedAt = new Date().toISOString();
-                syncToOnline('sales', appState.sales);
+                syncRecordById('sales', sale);
                 alert('Mauzo yamethibitishwa rasmi!');
                 renderViews();
             }
@@ -1315,7 +1433,7 @@
                 sale.status = 'REJECTED';
                 sale.reviewedBy = currentUser.fullName;
                 sale.reviewedAt = new Date().toISOString();
-                syncToOnline('sales', appState.sales);
+                syncRecordById('sales', sale);
                 alert('Mauzo hayajathibitishwa (Rejected) kwa kuwa pesa haijaonekana.');
                 renderViews();
             });
@@ -1359,15 +1477,16 @@
             document.getElementById('filterMonth').value = 'ALL';
             document.getElementById('filterWeek').value = 'ALL';
             applyAdvancedFilters();
+            renderManagementSoldShoesTable();
         }
 
-        function applyAdvancedFilters() {
+        function matchesAdvancedDateFilters(saleDateObj) {
             const toDateEl = document.getElementById('filterToDate');
             const specificDateEl = document.getElementById('filterSpecificDate');
             const yearEl = document.getElementById('filterYear');
             const monthEl = document.getElementById('filterMonth');
             const weekEl = document.getElementById('filterWeek');
-            if(!toDateEl || !specificDateEl || !yearEl || !monthEl || !weekEl) return;
+            if(!toDateEl || !specificDateEl || !yearEl || !monthEl || !weekEl) return true;
 
             const toDate = toDateEl.value;
             const specificDate = specificDateEl.value;
@@ -1375,6 +1494,32 @@
             const month = monthEl.value;
             const week = weekEl.value;
 
+            const sDateStr = formatLocalDateKey(saleDateObj);
+            const sYear = saleDateObj.getFullYear().toString();
+            const sMonth = saleDateObj.getMonth().toString();
+            const sDate = saleDateObj.getDate();
+
+            const matchToDate = (toDate === '' || sDateStr <= toDate);
+            const matchDate = (specificDate === '' || sDateStr === specificDate);
+            const matchYear = (year === 'ALL' || sYear === year);
+            const matchMonth = (month === 'ALL' || sMonth === month);
+            let matchWeek = true;
+
+            if(week !== 'ALL') {
+                if(week === '1') matchWeek = (sDate >= 1 && sDate <= 7);
+                else if(week === '2') matchWeek = (sDate >= 8 && sDate <= 14);
+                else if(week === '3') matchWeek = (sDate >= 15 && sDate <= 21);
+                else if(week === '4') matchWeek = (sDate >= 22 && sDate <= 31);
+            }
+
+            return matchToDate && matchDate && matchYear && matchMonth && matchWeek;
+        }
+
+        function applyAdvancedFilters() {
+            const toDateEl = document.getElementById('filterToDate');
+            if(!toDateEl) return;
+
+            const toDate = toDateEl.value;
             const labelEl = document.getElementById('metricFilteredLabel');
             if(labelEl) {
                 labelEl.innerText = toDate ? `Mauzo Hadi ${toDate}` : 'Mauzo ya Kuchujwa';
@@ -1386,25 +1531,8 @@
             appState.sales.filter(s => isSaleApproved(s)).forEach(sale => {
                 const d = new Date(sale.soldAt);
                 if(isNaN(d.getTime())) return;
-                const sDateStr = formatLocalDateKey(d);
-                const sYear = d.getFullYear().toString();
-                const sMonth = d.getMonth().toString();
-                const sDate = d.getDate();
 
-                let matchToDate = (toDate === '' || sDateStr <= toDate);
-                let matchDate = (specificDate === '' || sDateStr === specificDate);
-                let matchYear = (year === 'ALL' || sYear === year);
-                let matchMonth = (month === 'ALL' || sMonth === month);
-                let matchWeek = true;
-
-                if(week !== 'ALL') {
-                    if(week === '1') matchWeek = (sDate >= 1 && sDate <= 7);
-                    else if(week === '2') matchWeek = (sDate >= 8 && sDate <= 14);
-                    else if(week === '3') matchWeek = (sDate >= 15 && sDate <= 21);
-                    else if(week === '4') matchWeek = (sDate >= 22 && sDate <= 31);
-                }
-
-                if(matchToDate && matchDate && matchYear && matchMonth && matchWeek) {
+                if(matchesAdvancedDateFilters(d)) {
                     filteredAmount += (Number(sale.totalAmount) || 0);
                     filteredPairs += (Number(sale.pairsSold) || 0);
                 }
@@ -1412,6 +1540,197 @@
 
             document.getElementById('metricFilteredSales').innerText = `TSH ${filteredAmount.toLocaleString()}`;
             document.getElementById('metricFilteredPairs').innerText = `${filteredPairs} Pair zilizouzwa`;
+            renderManagementSoldShoesTable();
+        }
+
+        function setSoldItemsPeriod(period) {
+            currentSoldItemsPeriod = period;
+            ['TODAY', 'WEEK', 'MONTH', 'YEAR', 'ALL'].forEach(p => {
+                const btn = document.getElementById(`btnPeriod${p}`);
+                if(!btn) return;
+                if(p === period) {
+                    btn.className = "px-3 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-extrabold transition";
+                } else {
+                    btn.className = "px-3 py-1.5 rounded-xl text-slate-400 hover:text-white transition";
+                }
+            });
+            renderManagementSoldShoesTable();
+        }
+
+        function renderManagementSoldShoesTable() {
+            const tbody = document.getElementById('managementSoldShoesTableBody');
+            if(!tbody) return;
+
+            const now = new Date();
+            const todayKey = formatLocalDateKey(now);
+            const startOfWeek = new Date(now);
+            startOfWeek.setHours(0, 0, 0, 0);
+            startOfWeek.setDate(now.getDate() - now.getDay());
+
+            const validSales = appState.sales.filter(s => s && s.status !== 'REJECTED').filter(sale => {
+                const d = new Date(sale.soldAt);
+                if(isNaN(d.getTime())) return false;
+
+                if(!matchesAdvancedDateFilters(d)) return false;
+
+                if(currentSoldItemsPeriod === 'TODAY') {
+                    return formatLocalDateKey(d) === todayKey;
+                }
+                if(currentSoldItemsPeriod === 'WEEK') {
+                    return d >= startOfWeek;
+                }
+                if(currentSoldItemsPeriod === 'MONTH') {
+                    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+                }
+                if(currentSoldItemsPeriod === 'YEAR') {
+                    return d.getFullYear() === now.getFullYear();
+                }
+                return true;
+            });
+
+            const sortedSales = validSales.slice().sort((a, b) => new Date(b.soldAt) - new Date(a.soldAt));
+
+            let totalPairs = 0;
+            let totalRevenue = 0;
+
+            sortedSales.forEach(s => {
+                totalPairs += (Number(s.pairsSold) || 0);
+                totalRevenue += (Number(s.totalAmount) || 0);
+            });
+
+            document.getElementById('soldItemsCountBadge').innerText = `${sortedSales.length}`;
+            document.getElementById('soldItemsTotalPairsBadge').innerText = `${totalPairs} Pair`;
+            document.getElementById('soldItemsTotalRevenueBadge').innerText = `TSH ${totalRevenue.toLocaleString()}`;
+            document.getElementById('soldItemsFooterPairs').innerText = `${totalPairs} Pair`;
+            document.getElementById('soldItemsFooterTotal').innerText = `TSH ${totalRevenue.toLocaleString()}`;
+
+            if(sortedSales.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-4 text-center text-slate-400 italic">
+                            Hakuna rekodi za viatu vilivyouzwa kwa kipindi kilichochaguliwa.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = sortedSales.map(sale => {
+                const approved = isSaleApproved(sale);
+                const statusBadge = approved
+                    ? `<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 text-[10px] px-2.5 py-1 rounded-full font-bold">Imethibitishwa</span>`
+                    : `<span class="bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px] px-2.5 py-1 rounded-full font-bold">Inasubiri</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="p-3 text-slate-400">${new Date(sale.soldAt).toLocaleString('sw-TZ')}</td>
+                        <td class="p-3 font-bold text-white">${sale.shoeName}</td>
+                        <td class="p-3 text-center">${sale.shoeSize}</td>
+                        <td class="p-3 text-center font-extrabold text-amber-400">${Number(sale.pairsSold) || 0}</td>
+                        <td class="p-3 text-right text-slate-200">TSH ${(Number(sale.unitPrice) || 0).toLocaleString()}</td>
+                        <td class="p-3 text-right font-black text-emerald-400">TSH ${(Number(sale.totalAmount) || 0).toLocaleString()}</td>
+                        <td class="p-3 text-slate-300">${sale.soldBy || '--'}</td>
+                        <td class="p-3 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderShoePerformanceInsights() {
+            const topBox = document.getElementById('topSellingContent');
+            const slowBox = document.getElementById('slowMovingContent');
+            if(!topBox || !slowBox) return;
+
+            const productStats = {};
+
+            appState.shipments.forEach(sh => {
+                const nameKey = String(sh.shoeName || '').trim().toUpperCase();
+                if(!nameKey) return;
+                if(!productStats[nameKey]) {
+                    productStats[nameKey] = {
+                        name: sh.shoeName.trim(),
+                        pairsSold: 0,
+                        revenue: 0,
+                        received: 0,
+                        dispatched: 0
+                    };
+                }
+                const qty = Number(sh.pairsDispatched) || 0;
+                productStats[nameKey].dispatched += qty;
+                if(sh.status === 'RECEIVED') {
+                    productStats[nameKey].received += qty;
+                }
+            });
+
+            appState.sales.filter(s => isSaleApproved(s)).forEach(sale => {
+                const nameKey = String(sale.shoeName || '').trim().toUpperCase();
+                if(!nameKey) return;
+                if(!productStats[nameKey]) {
+                    productStats[nameKey] = {
+                        name: sale.shoeName.trim(),
+                        pairsSold: 0,
+                        revenue: 0,
+                        received: 0,
+                        dispatched: 0
+                    };
+                }
+                productStats[nameKey].pairsSold += (Number(sale.pairsSold) || 0);
+                productStats[nameKey].revenue += (Number(sale.totalAmount) || 0);
+            });
+
+            const items = Object.values(productStats);
+
+            if(items.length === 0) {
+                topBox.innerHTML = `<p class="text-xs text-slate-400 italic">Bado hakuna takwimu za viatu kuchambuliwa.</p>`;
+                slowBox.innerHTML = `<p class="text-xs text-slate-400 italic">Bado hakuna takwimu za viatu kuchambuliwa.</p>`;
+                return;
+            }
+
+            const sortedByHighest = items.slice().sort((a, b) => {
+                if(b.pairsSold !== a.pairsSold) return b.pairsSold - a.pairsSold;
+                return b.revenue - a.revenue;
+            });
+
+            const topShoe = sortedByHighest[0];
+
+            const sortedByLowest = items.slice().sort((a, b) => {
+                if(a.pairsSold !== b.pairsSold) return a.pairsSold - b.pairsSold;
+                return b.received - a.received;
+            });
+
+            const slowShoe = sortedByLowest[0];
+
+            if(topShoe.pairsSold > 0) {
+                const stockLeft = Math.max(0, topShoe.received - topShoe.pairsSold);
+                topBox.innerHTML = `
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <span class="text-base sm:text-lg font-black text-emerald-300">${topShoe.name}</span>
+                        <span class="text-xs font-extrabold text-white bg-emerald-500/20 px-2.5 py-1 rounded-xl">
+                            ${topShoe.pairsSold} Pair Zimeuzwa
+                        </span>
+                    </div>
+                    <div class="text-xs text-slate-300 flex flex-wrap gap-x-4 gap-y-1 pt-1">
+                        <span>Mapato: <b class="text-emerald-400">TSH ${topShoe.revenue.toLocaleString()}</b></span>
+                        <span>Stoko Iliyobaki: <b class="text-white">${stockLeft} Pair</b></span>
+                    </div>
+                `;
+            } else {
+                topBox.innerHTML = `<p class="text-xs text-slate-400 italic">Bado hakuna kiatu kilichothibitishwa kuuzwa.</p>`;
+            }
+
+            const slowStockLeft = Math.max(0, slowShoe.received - slowShoe.pairsSold);
+            slowBox.innerHTML = `
+                <div class="flex items-center justify-between flex-wrap gap-2">
+                    <span class="text-base sm:text-lg font-black text-rose-300">${slowShoe.name}</span>
+                    <span class="text-xs font-extrabold text-white bg-rose-500/20 px-2.5 py-1 rounded-xl">
+                        ${slowShoe.pairsSold} Pair Zimeuzwa
+                    </span>
+                </div>
+                <div class="text-xs text-slate-300 flex flex-wrap gap-x-4 gap-y-1 pt-1">
+                    <span>Mapato: <b class="text-rose-300">TSH ${slowShoe.revenue.toLocaleString()}</b></span>
+                    <span>Stoko Iliyopo Dukani: <b class="text-amber-300">${slowStockLeft} Pair</b></span>
+                </div>
+            `;
         }
 
         function openRollbackModal(shipmentId) {
@@ -1446,7 +1765,7 @@
                 shipment.shoeSize = shoeSize;
                 shipment.pairsDispatched = pairsDispatched;
 
-                syncToOnline('shipments', appState.shipments);
+                syncRecordById('shipments', shipment);
                 alert('Mabadiliko ya Rollback yamehifadhiwa kikamilifu!');
                 closeRollbackModal();
                 renderViews();
@@ -1460,7 +1779,10 @@
             const id = document.getElementById('editShipmentId').value;
             appState.shipments = appState.shipments.filter(s => s.id !== id);
 
-            syncToOnline('shipments', appState.shipments);
+            if(isFirebaseActive && db && id) {
+                db.ref(`shipments/${id}`).remove();
+            }
+            saveLocalState();
             alert('Rekodi imefutwa kikamilifu kutoka kwenye mfumo!');
             closeRollbackModal();
             renderViews();
@@ -1473,7 +1795,7 @@
                 shipment.receivedAt = new Date().toISOString();
                 shipment.receivedBy = currentUser.fullName;
                 
-                syncToOnline('shipments', appState.shipments);
+                syncRecordById('shipments', shipment);
                 alert('Imethibitishwa! Mzigo umeingia rasmi kwenye stoko ya duka.');
                 renderViews();
             }
@@ -1533,6 +1855,8 @@
                 renderSellerSalesLog();
             } else {
                 renderManagementMetrics(inventory);
+                renderShoePerformanceInsights();
+                renderManagementSoldShoesTable();
                 renderReconciliationTable();
                 renderSalesChart();
                 applyAdvancedFilters();
