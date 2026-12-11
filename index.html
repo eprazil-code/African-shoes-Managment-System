@@ -878,6 +878,37 @@
             return list.filter(item => item && typeof item === 'object');
         }
 
+        function mergeRecordsById(incomingRaw, existingList) {
+            const incoming = normalizeList(incomingRaw);
+            const existing = normalizeList(existingList);
+            const map = new Map();
+
+            existing.forEach((item, idx) => {
+                const key = item.id || `legacy_${idx}_${item.soldAt || item.dispatchedAt || ''}`;
+                map.set(key, item);
+            });
+
+            incoming.forEach((item, idx) => {
+                const key = item.id || `legacy_${idx}_${item.soldAt || item.dispatchedAt || ''}`;
+                const prev = map.get(key);
+
+                if (!prev) {
+                    map.set(key, item);
+                } else {
+                    const prevTime = new Date(prev.reviewedAt || prev.receivedAt || prev.soldAt || prev.dispatchedAt || 0).getTime();
+                    const nextTime = new Date(item.reviewedAt || item.receivedAt || item.soldAt || item.dispatchedAt || 0).getTime();
+
+                    if (nextTime >= prevTime) {
+                        map.set(key, { ...prev, ...item });
+                    } else {
+                        map.set(key, { ...item, ...prev });
+                    }
+                }
+            });
+
+            return Array.from(map.values());
+        }
+
         function isSaleApproved(sale) {
             return Boolean(sale && (sale.approved === true || sale.approved === 'true' || sale.status === 'APPROVED'));
         }
@@ -959,13 +990,13 @@
                 });
 
                 db.ref('shipments').on('value', snapshot => {
-                    appState.shipments = normalizeList(snapshot.val());
+                    appState.shipments = mergeRecordsById(snapshot.val(), appState.shipments);
                     saveLocalState();
                     renderViews();
                 });
 
                 db.ref('sales').on('value', snapshot => {
-                    appState.sales = normalizeList(snapshot.val());
+                    appState.sales = mergeRecordsById(snapshot.val(), appState.sales);
                     saveLocalState();
                     renderViews();
                 });
